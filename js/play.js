@@ -14,7 +14,7 @@ export function begin(ng, w = null) {
   g = ng; watch = w; pick = sel = pt = null; fx = []; acc = 0; ended = false; sent = 0; auto = !!w; speed = 1; if (w) { g.wave = Math.max(0, w.wave - 1); g.start(); }
   $('#bGo').hidden = !!w; $('#bSurge').hidden = !!w; $('#shop').hidden = !!w; shopUI(); dirty = true; fit(); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
 }
-export const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+export const stop = () => { if (raf && g) score(); cancelAnimationFrame(raf); raf = 0; };
 const save = () => { if (g && !watch && !g.on && !g.over && !g.map.draft) store.set('rr.save', g.save()); };
 function shopUI() {
   $('#shop').innerHTML = TKEYS.map((k, i) => `<button data-k="${k}" aria-pressed="false" title="${esc(TOWERS[k].d)} (key ${i + 1})"><canvas width="112" height="112"></canvas><span>${TOWERS[k].n}</span><b></b></button>`).join('');
@@ -60,12 +60,12 @@ function events() {
     if (k === 'pop') { puff(x, y, 5, ['#ff7b6b', '#ffd23f', '#c9d4de'][Math.random() * 3 | 0]); snd.play('pop'); } else if (k === 'fire') snd.play(z); else if (k === 'zap') fx.push({ k, pts: x, t: 0, T: .14 });
     else if (k === 'steam' || k === 'pull') fx.push({ k, x, y, r: z, hot: w, t: 0, T: .4 }); else if (k === 'rail') fx.push({ k, x, y, a: z, w, t: 0, T: .18 }); else if (k === 'boom') { fx.push({ k, x, y, r: z, t: 0, T: .3 }); puff(x, y, 7, '#a98bdc', 130); snd.play('boom'); }
     else if (k === 'build' || k === 'up' || k === 'sell') { puff(x, y, 9, '#ffd23f'); snd.play(k === 'sell' ? 'build' : k); } else if (k === 'leak') { hurt = .4; snd.play('leak'); } else if (k === 'surge') snd.play('surge');
-    else if (k === 'clear') { snd.play('clear'); if (!watch) toast(`Wave ${g.wave} cleared: +$${x + y}`); save(); if (g.wave % 5 === 0) score(); if (auto) setTimeout(() => { if (auto && g && !g.on && !g.over && !$('#game').hidden && !$('#dlg').open) g.start(); }, 900); }
+    else if (k === 'clear') { snd.play('clear'); if (!watch) toast(`Wave ${g.wave} cleared: +$${x + y}`); save(); if (g.wave === 1 || g.wave % 5 === 0) score(); if (auto) setTimeout(() => { if (auto && g && !g.on && !g.over && !$('#game').hidden && !$('#dlg').open) g.start(); }, 900); }
     else if (k === 'win' && !watch) { snd.play('win'); finish(true); } else if (k === 'lose') { snd.play('lose'); finish(false); } }
   if (g.ev.length) dirty = true; g.ev.length = 0;
 }
 // Send the score quietly at checkpoints, and at the end. Lost waves don't count.
-export async function score() { const w = g.over ? g.wave - 1 : g.wave; if (watch || g.map.draft || !net.me || w < 1 || !g.towers.length || sent === w) return null; sent = w; try { return await net.run({ p_map: g.map.id, p_diff: g.dk, p_wave: w, p_kills: g.kills, p_towers: g.layout() }); } catch (e) { sent = 0; return { err: e.message }; } }
+export async function score() { const w = g.over || g.on ? g.wave - 1 : g.wave; if (watch || g.map.draft || !net.me || w < 1 || !g.towers.length || sent === w) return null; sent = w; try { return await net.run({ p_map: g.map.id, p_diff: g.dk, p_wave: w, p_kills: g.kills, p_towers: g.layout() }); } catch (e) { sent = 0; return { err: e.message }; } }
 async function finish(won) {
   if (ended && !won) return; ended = true; const now = g, w = g.over ? g.wave - 1 : g.wave; if (!won) store.set('rr.save', null); const b = store.get('rr.best', {}), id = g.map.id + '/' + g.dk; if (!g.map.draft && w > (b[id] || 0)) { b[id] = w; store.set('rr.best', b); }
   const r = await score(); if (g !== now) return;
