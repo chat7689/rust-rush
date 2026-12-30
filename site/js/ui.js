@@ -1,0 +1,23 @@
+export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+export const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const I = p => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p}</svg>`;
+export const icon = { heart: I('<path d="M12 21 3.500 12.500a5.500 5.500 0 0 1 8.500-7 5.500 5.500 0 0 1 8.500 7z"/>'), coin: I('<circle cx="12" cy="12" r="10"/><path d="M12 6v12M15 8.500h-4.500a1.800 1.800 0 0 0 0 3.500h3a1.800 1.800 0 0 1 0 3.500H9" fill="none" stroke="#241629" stroke-width="2"/>') };
+export function ago(d) { const s = (Date.now() - new Date(d)) / 1000; for (const [n, u] of [[86400, 'day'], [3600, 'hour'], [60, 'minute']]) if (s >= n) { const v = Math.floor(s / n); return `${v} ${u}${v > 1 ? 's' : ''} ago`; } return 'just now'; }
+let tt; export function toast(m, ms = 1900) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); }
+// In-page dialog. act(form) may throw to show an error and stay open.
+export function ask({ title, body = '', ok, act, cancel = 'Close', extra = [] }) {
+  const d = $('#dlg'), f = $('#dlgF'); if (d.open) d.close(); d.done?.();
+  f.innerHTML = `<h2 id="dlgT">${esc(title)}</h2>${body}<div class="err" role="alert"></div><div class="row">${ok ? `<button class="go" type="submit">${esc(ok)}</button>` : ''}${extra.map((e, i) => `<button type="button" class="btn" data-x="${i}">${esc(e[0])}</button>`).join('')}${cancel ? `<button type="button" class="ghost" data-c>${esc(cancel)}</button>` : ''}</div>`;
+  return new Promise(res => {
+    let val = null; d.done = () => { d.done = null; res(val); }; d.onclose = () => { if (!d.open) d.done?.(); }; f.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('c' in b.dataset) d.close(); if (b.dataset.x) { val = 'x' + b.dataset.x; d.close(); extra[b.dataset.x][1]?.(); } };
+    f.onsubmit = async e => { e.preventDefault(); const b = $('.go', f); if (!b || b.disabled) return; b.disabled = true; $('.err', f).textContent = ''; try { val = act ? await act(f) ?? true : true; d.close(); } catch (x) { $('.err', f).textContent = x.message; b.disabled = false; } };
+    d.showModal(); $('input', f)?.focus();
+  });
+}
+export const opts = (o, v) => Object.entries(o).map(([k, n]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(n)}</option>`).join('');
+export const segs = (el, o, v, role, fn) => { el.innerHTML = Object.entries(o).map(([k, n]) => `<button type="button" role="${role}" ${role === 'tab' ? 'aria-selected' : 'aria-checked'}="${k === v}" data-k="${k}">${esc(n)}</button>`).join(''); el.onclick = e => { const b = e.target.closest('[data-k]'); if (b) { segs(el, o, b.dataset.k, role, fn); fn(b.dataset.k); } }; };
+let ac; export const snd = { on: store.get('rr.snd', true), last: {}, wake() { try { ac ||= new AudioContext(); ac.resume(); } catch {} },
+  play(k) { if (!this.on || !ac) return; const n = ac.currentTime; if (n - (this.last[k] || 0) < .06) return; this.last[k] = n; const P = { pop: [[520, 180, .07, 'triangle', .07]], bolt: [[880, 420, .04, 'square', .018]], arc: [[1500, 300, .08, 'sawtooth', .02]], boiler: [[180, 90, .16, 'triangle', .06]], saw: [[700, 900, .1, 'sawtooth', .015]], mortar: [[160, 60, .16, 'sine', .1]], lance: [[1100, 120, .2, 'sawtooth', .035]], boom: [[110, 40, .24, 'sine', .15]], build: [[260, 390, .09, 'square', .04]], up: [[390, 585, .1, 'square', .04], [585, 780, .12, 'square', .04, .09]], leak: [[220, 90, .3, 'sawtooth', .07]], clear: [[523, 523, .1, 'triangle', .08], [659, 659, .1, 'triangle', .08, .1], [784, 784, .2, 'triangle', .08, .2]], win: [[523, 523, .15, 'triangle', .1], [659, 659, .15, 'triangle', .1, .15], [784, 784, .15, 'triangle', .1, .3], [1046, 1046, .5, 'triangle', .1, .45]], lose: [[330, 160, .5, 'triangle', .1], [220, 80, .7, 'triangle', .1, .4]], surge: [[200, 1400, .5, 'sawtooth', .05]] }[k];
+    for (const [a, b, d, w, v, at = 0] of P || []) { const o = ac.createOscillator(), g = ac.createGain(); o.type = w; o.frequency.setValueAtTime(a, n + at); o.frequency.exponentialRampToValueAtTime(b, n + at + d); g.gain.setValueAtTime(v, n + at); g.gain.exponentialRampToValueAtTime(.0008, n + at + d); o.connect(g).connect(ac.destination); o.start(n + at); o.stop(n + at + d + .02); } } };
