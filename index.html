@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rust Rush</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Rust Rush is a free tower defense game in the browser. Build gadgets, wire them together, stop the runaway machines, then share your bases and maps with other players.">
+<meta name="theme-color" content="#2b1d33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1d33'/%3E%3Cpath d='M5 21a11 11 0 0 1 22 0z' fill='%23ff7b6b'/%3E%3Ccircle cx='20' cy='17' r='4' fill='%23fff8e8'/%3E%3Ccircle cx='21' cy='17' r='2' fill='%23241629'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/site.css"></head>
+<body>
+<header><a class="logo" href="#home">Rust Rush</a>
+<nav aria-label="Main"><a href="#home">Play</a><a href="#community">Community</a><a href="#maker">Map maker</a><a href="#guide">Guide</a></nav>
+<button id="who" class="ghost">Pick a name</button></header>
+
+<main id="home" hidden>
+  <section class="hero"><canvas id="heroCv" aria-hidden="true"></canvas><div class="pitch"><h1>Rust Rush</h1><p>The wind-up machines have slipped their keys. Build gadgets beside the belt, wire them together, and keep the workshop standing.</p><div class="row"><button id="resume" class="go" hidden>Continue</button><a class="btn" id="quick" href="#yards">Choose a yard</a></div></div></section>
+  <section class="band" id="yards"><div class="head"><h2>Choose a yard</h2><div class="seg" id="diffs" role="radiogroup" aria-label="Difficulty"></div></div><div class="grid" id="yardGrid"></div></section>
+  <section class="band alt"><div class="head"><h2>Made by players</h2><a class="btn ghost" href="#community">See everything</a></div><div class="grid" id="homeMaps"></div></section>
+</main>
+
+<main id="game" hidden>
+  <div class="stage"><div class="hud"><span id="hLives" title="Lives"></span><span id="hCash" title="Cash"></span><span id="hWave"></span><span class="sp"></span><button id="bMute" class="ghost sm"></button><button id="bMenu" class="ghost sm">Menu</button></div>
+    <div class="view" id="view"><canvas id="cv" tabindex="0" aria-label="Game yard"></canvas><div id="toast" role="status"></div></div>
+    <div class="bar"><button id="bGo" class="go">Start wave</button><button id="bSpeed" class="ghost">Speed 1x</button><button id="bAuto" class="ghost" aria-pressed="false">Auto: off</button><button id="bSurge" class="surge" disabled><i></i><b>Surge</b></button></div></div>
+  <aside id="side"><div id="shop"></div><div id="info"></div></aside>
+</main>
+
+<main id="community" hidden><section class="band"><div class="head"><h1>Community</h1><div class="seg" id="cTabs" role="tablist"></div></div><div class="head sub" id="cTools"></div><div id="cBody"></div></section></main>
+
+<main id="maker" hidden>
+  <div class="stage"><div class="bar top" id="mTools"></div><div class="view" id="mView"><canvas id="mCv" aria-label="Map drawing area"></canvas></div><p class="hint" id="mHint"></p></div>
+  <aside><h1>Map maker</h1><label for="mName">Map name</label><input id="mName" maxlength="28" autocomplete="off" placeholder="Name your yard"><span class="lab">Ground</span><div class="seg wrap" id="mThemes"></div><div id="mCheck"></div><button id="mTest" class="btn">Test play</button><button id="mPub" class="go">Publish map</button><button id="mClear" class="ghost">Start over</button></aside>
+</main>
+
+<main id="guide" hidden><section class="band"><h1>Field guide</h1><div class="tips" id="tips"></div></section><section class="band alt"><h2>Gadgets</h2><div class="grid wide" id="gTowers"></div></section><section class="band"><h2>Machines</h2><div class="grid" id="gMobs"></div></section></main>
+
+<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog" id="dlgF"></form></dialog>
+<noscript>Rust Rush needs JavaScript to run.</noscript>
+<script src="config.js"></script><script type="module" src="js/app.js"></script>
+</body></html>
